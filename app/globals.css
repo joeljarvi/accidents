@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: Arial, "Helvetica Neue", Helvetica, sans-serif;
+
+  --color-background: #f1f0ec;
+  --color-foreground: #111111;
+  --color-primary: #111111;
+  --color-primary-foreground: #f1f0ec;
+  --color-accent: #e4e3de;
+  --color-accent-foreground: #111111;
+  --color-border: #d6d5cf;
+  --color-ring: #111111;
+  --color-muted-foreground: #8a8984;
+}
+
+html {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}

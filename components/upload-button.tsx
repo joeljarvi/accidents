@@ -1,0 +1,75 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+
+const MAX_EDGE = 2560;
+
+/** Downscale on the phone before upload: keeps requests under Vercel's 4.5 MB limit and fixes rotation. */
+async function shrink(file: File): Promise<Blob> {
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(bitmap.width * scale);
+  canvas.height = Math.round(bitmap.height * scale);
+  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  bitmap.close();
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("encode failed"))), "image/jpeg", 0.85),
+  );
+}
+
+export function UploadButton() {
+  const input = useRef<HTMLInputElement>(null);
+  const router = useRouter();
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [failed, setFailed] = useState(0);
+
+  async function handle(files: FileList | null) {
+    if (!files?.length) return;
+    const list = Array.from(files);
+    let errors = 0;
+    setFailed(0);
+    setProgress({ done: 0, total: list.length });
+
+    for (const [i, file] of list.entries()) {
+      try {
+        const fd = new FormData();
+        fd.append("file", await shrink(file), file.name.replace(/\.\w+$/, ".jpg"));
+        // On phones, lastModified is usually the moment the photo was taken.
+        fd.append("takenAt", new Date(file.lastModified || Date.now()).toISOString());
+        const res = await fetch("/api/upload", { method: "POST", body: fd });
+        if (!res.ok) errors++;
+      } catch {
+        errors++;
+      }
+      setProgress({ done: i + 1, total: list.length });
+      if ((i + 1) % 5 === 0) router.refresh();
+    }
+
+    setFailed(errors);
+    setProgress(null);
+    router.refresh();
+  }
+
+  return (
+    <div className="flex items-center gap-3">
+      {failed > 0 && <span className="text-red-600">{failed} failed</span>}
+      <Button size="sm" disabled={!!progress} onClick={() => input.current?.click()}>
+        {progress ? `${progress.done} / ${progress.total}` : "Upload"}
+      </Button>
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+        onChange={(e) => {
+          handle(e.target.files);
+          e.target.value = "";
+        }}
+      />
+    </div>
+  );
+}
