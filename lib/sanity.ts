@@ -1,4 +1,5 @@
 import { createClient } from "@sanity/client";
+import { DEFAULT_SORT, ORDER_DOC_ID, SORTS, type Sort } from "./sort";
 
 export const client = createClient({
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID!,
@@ -28,28 +29,20 @@ const fields = `
   "color": image.asset->metadata.palette.dominant.background
 `;
 
-export const SORTS = {
-  newest: { label: "Newest", order: "takenAt desc" },
-  oldest: { label: "Oldest", order: "takenAt asc" },
-  name: { label: "Name", order: "lower(coalesce(title, \"\")) asc, takenAt desc" },
-} as const;
+export { DEFAULT_SORT, ORDER_DOC_ID, SORTS, parseSort, sortQuery, type Sort } from "./sort";
 
-export type Sort = keyof typeof SORTS;
-
-/** Reads ?sort=…, falling back to newest. */
-export function parseSort(value: unknown): Sort {
-  return typeof value === "string" && value in SORTS ? (value as Sort) : "newest";
-}
-
-/** Query string to carry the sort along in links ("" for the default). */
-export function sortQuery(sort: Sort) {
-  return sort === "newest" ? "" : `?sort=${sort}`;
-}
-
-export function getPhotos(sort: Sort = "newest") {
-  return client.fetch<Photo[]>(
+export async function getPhotos(sort: Sort = DEFAULT_SORT) {
+  const photos = await client.fetch<Photo[]>(
     `*[_type == "accident" && defined(image.asset)] | order(${SORTS[sort].order}) { ${fields} }`,
   );
+  if (sort !== "custom") return photos;
+
+  // Photos not in the saved order yet (new uploads) go first, newest first.
+  const ids = (await client.fetch<string[] | null>(`*[_id == $id][0].ids`, { id: ORDER_DOC_ID })) ?? [];
+  const rank = new Map(ids.map((id, i) => [id, i]));
+  const unranked = photos.filter((p) => !rank.has(p._id));
+  const ranked = photos.filter((p) => rank.has(p._id)).sort((a, b) => rank.get(a._id)! - rank.get(b._id)!);
+  return [...unranked, ...ranked];
 }
 
 /** Sanity image CDN params: resize + modern format. */

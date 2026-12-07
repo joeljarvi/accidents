@@ -19,7 +19,7 @@ export function PhotoMeta({
       type="button"
       onClick={() => setOpen((o) => !o)}
       aria-expanded={open}
-      className={cn("flex min-w-0 flex-col items-center text-center font-sans", className)}
+      className={cn("flex min-w-0 flex-col items-center text-center font-mono", className)}
     >
       {title ? (
         <span className="truncate">{title}</span>

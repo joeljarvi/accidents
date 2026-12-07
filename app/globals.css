@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* `dark:` follows the .dark class on <html> (set by the theme toggle), not the system setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Font families → font-sans, font-semimono, font-mono */
 @theme inline {
   --font-sans: var(--font-areal), Arial, "Helvetica Neue", Helvetica, sans-serif;
@@ -8,15 +11,28 @@
 }
 
 @theme {
-  --color-background: #f1f0ec;
+  --color-background: #ffffff;
   --color-foreground: #111111;
   --color-primary: #111111;
-  --color-primary-foreground: #f1f0ec;
+  --color-primary-foreground: #ffffff;
   --color-accent: #e4e3de;
   --color-accent-foreground: #111111;
   --color-border: #d6d5cf;
   --color-ring: #111111;
   --color-muted-foreground: #8a8984;
+}
+
+.dark {
+  --color-background: #000000;
+  --color-foreground: #ffffff;
+  --color-primary: #ffffff;
+  --color-primary-foreground: #000000;
+  --color-accent: #1c1c1c;
+  --color-accent-foreground: #ffffff;
+  --color-border: #333333;
+  --color-ring: #ffffff;
+  --color-muted-foreground: #8a8984;
+  color-scheme: dark;
 }
 
 /* Type styles → type-body, type-small, type-meta, type-title */

@@ -66,14 +66,14 @@ export function UploadButton() {
   return (
     <div className="flex items-center gap-3">
       {failed > 0 && <span className="text-red-600">{failed} failed</span>}
-      <Button
-        size="sm"
-        className="text-[13px] font-normal"
+      <button
+        type="button"
         disabled={!!progress}
         onClick={() => input.current?.click()}
+        className="font-mono underline-offset-2 hover:underline disabled:opacity-50"
       >
-        {progress ? `${progress.done} / ${progress.total}` : "Upload"}
-      </Button>
+        {progress ? `uploading ${progress.done} / ${progress.total}` : "upload"}
+      </button>
       <input
         ref={input}
         type="file"

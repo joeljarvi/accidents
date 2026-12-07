@@ -22,7 +22,7 @@ export function DeleteButton({ id, nextHref }: { id: string; nextHref: string })
   }
 
   return (
-    <button type="button" onClick={remove} disabled={busy} className="text-red-600 disabled:opacity-50">
+    <button type="button" onClick={remove} disabled={busy} className="text-red-500 disabled:opacity-50">
       {busy ? "Deleting…" : "Delete"}
     </button>
   );
