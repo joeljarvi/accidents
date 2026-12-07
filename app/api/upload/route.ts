@@ -1,4 +1,4 @@
-import { client } from "@/lib/sanity";
+import { client, defaultName } from "@/lib/sanity";
 
 export async function POST(req: Request) {
   const form = await req.formData();
@@ -9,6 +9,7 @@ export async function POST(req: Request) {
 
   const raw = String(form.get("takenAt") ?? "");
   const takenAt = isNaN(Date.parse(raw)) ? new Date().toISOString() : raw;
+  const title = String(form.get("title") ?? "").trim().slice(0, 200) || defaultName(takenAt);
 
   const asset = await client.assets.upload("image", Buffer.from(await file.arrayBuffer()), {
     filename: file.name,
@@ -17,6 +18,7 @@ export async function POST(req: Request) {
 
   const doc = await client.create({
     _type: "accident",
+    title,
     takenAt,
     image: { _type: "image", asset: { _type: "reference", _ref: asset._id } },
   });

@@ -10,6 +10,7 @@ export const client = createClient({
 
 export type Photo = {
   _id: string;
+  title?: string;
   takenAt: string;
   url: string;
   w: number;
@@ -19,6 +20,7 @@ export type Photo = {
 
 const fields = `
   _id,
+  title,
   takenAt,
   "url": image.asset->url,
   "w": image.asset->metadata.dimensions.width,
@@ -26,9 +28,27 @@ const fields = `
   "color": image.asset->metadata.palette.dominant.background
 `;
 
-export function getPhotos() {
+export const SORTS = {
+  newest: { label: "Newest", order: "takenAt desc" },
+  oldest: { label: "Oldest", order: "takenAt asc" },
+  name: { label: "Name", order: "lower(coalesce(title, \"\")) asc, takenAt desc" },
+} as const;
+
+export type Sort = keyof typeof SORTS;
+
+/** Reads ?sort=…, falling back to newest. */
+export function parseSort(value: unknown): Sort {
+  return typeof value === "string" && value in SORTS ? (value as Sort) : "newest";
+}
+
+/** Query string to carry the sort along in links ("" for the default). */
+export function sortQuery(sort: Sort) {
+  return sort === "newest" ? "" : `?sort=${sort}`;
+}
+
+export function getPhotos(sort: Sort = "newest") {
   return client.fetch<Photo[]>(
-    `*[_type == "accident" && defined(image.asset)] | order(takenAt desc) { ${fields} }`,
+    `*[_type == "accident" && defined(image.asset)] | order(${SORTS[sort].order}) { ${fields} }`,
   );
 }
 
@@ -37,18 +57,6 @@ export function img(url: string, width: number) {
   return `${url}?w=${width}&auto=format&q=80`;
 }
 
-/** Group photos into "bursts": shots less than 10 minutes apart. */
-export function toBursts(photos: Photo[], gapMinutes = 10) {
-  const bursts: Photo[][] = [];
-  for (const p of photos) {
-    const last = bursts.at(-1);
-    const prev = last?.at(-1);
-    const gap = prev ? Math.abs(+new Date(prev.takenAt) - +new Date(p.takenAt)) : Infinity;
-    if (last && gap < gapMinutes * 60_000) last.push(p);
-    else bursts.push([p]);
-  }
-  return bursts;
-}
 
 export function formatDate(iso: string) {
   return new Intl.DateTimeFormat("en-GB", {
@@ -59,4 +67,19 @@ export function formatDate(iso: string) {
     hour: "2-digit",
     minute: "2-digit",
   }).format(new Date(iso));
+}
+
+/** Fallback name when none is given: "2026-12-07 14.32.05" (Stockholm time). */
+export function defaultName(iso: string) {
+  const parts = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Stockholm",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  }).formatToParts(new Date(iso));
+  const get = (t: string) => parts.find((x) => x.type === t)?.value ?? "";
+  return `${get("year")}-${get("month")}-${get("day")} ${get("hour")}.${get("minute")}.${get("second")}`;
 }

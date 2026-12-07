@@ -1,8 +1,13 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: Arial, "Helvetica Neue", Helvetica, sans-serif;
+/* Font families → font-sans, font-semimono, font-mono */
+@theme inline {
+  --font-sans: var(--font-areal), Arial, "Helvetica Neue", Helvetica, sans-serif;
+  --font-semimono: var(--font-areal-semimono), var(--font-areal), Arial, sans-serif;
+  --font-mono: var(--font-areal-mono), ui-monospace, Menlo, monospace;
+}
 
+@theme {
   --color-background: #f1f0ec;
   --color-foreground: #111111;
   --color-primary: #111111;
@@ -14,9 +19,54 @@
   --color-muted-foreground: #8a8984;
 }
 
+/* Type styles → type-body, type-small, type-meta, type-title */
+@utility type-body {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 400;
+}
+
+@utility type-small {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 400;
+}
+
+@utility type-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility type-title {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 500;
+}
+
 html {
   background: var(--color-background);
   color: var(--color-foreground);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+}
+
+@layer base {
+  button {
+    font-family: var(--font-mono);
+  }
+
+  /* Same as the header controls: Areal Mono, 13px */
+  h1 {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.25;
+    font-weight: 400;
+  }
 }

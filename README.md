@@ -17,7 +17,7 @@ Deploy to Vercel and add the same env vars there.
 
 - `/login` — one password (`GALLERY_PASSWORD`), sets a cookie for a year. `proxy.ts` guards everything else.
 - **Upload** button (top right) — pick photos on your phone. They're resized to max 2560px in the browser, then sent one by one to `/api/upload`, which stores them in Sanity. `takenAt` comes from the file's date.
-- `/` — gallery grouped into "bursts" (photos less than 10 min apart), e.g. the 40 textile shots end up together. Placeholders use each image's dominant colour.
+- `/` — gallery: one square grid, newest first (4 columns on mobile, 12 from tablet up). The "+" on a tile shows its date. Placeholders use each image's dominant colour.
 - `/p/[id]` — single photo, full screen on its dominant colour, with prev/next.
 
 Note: image files on cdn.sanity.io are reachable by anyone who has the exact URL, even with a private dataset. The URLs can't be guessed, but don't post them anywhere.

@@ -23,12 +23,12 @@ async function shrink(file: File): Promise<Blob> {
 export function UploadButton() {
   const input = useRef<HTMLInputElement>(null);
   const router = useRouter();
+  const [pending, setPending] = useState<File[] | null>(null);
+  const [name, setName] = useState("");
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [failed, setFailed] = useState(0);
 
-  async function handle(files: FileList | null) {
-    if (!files?.length) return;
-    const list = Array.from(files);
+  async function upload(list: File[], baseName: string) {
     let errors = 0;
     setFailed(0);
     setProgress({ done: 0, total: list.length });
@@ -39,6 +39,8 @@ export function UploadButton() {
         fd.append("file", await shrink(file), file.name.replace(/\.\w+$/, ".jpg"));
         // On phones, lastModified is usually the moment the photo was taken.
         fd.append("takenAt", new Date(file.lastModified || Date.now()).toISOString());
+        // Empty name → the server names it after the date.
+        if (baseName) fd.append("title", list.length > 1 ? `${baseName} ${i + 1}` : baseName);
         const res = await fetch("/api/upload", { method: "POST", body: fd });
         if (!res.ok) errors++;
       } catch {
@@ -53,10 +55,23 @@ export function UploadButton() {
     router.refresh();
   }
 
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!pending) return;
+    const list = pending;
+    setPending(null);
+    upload(list, name.trim());
+  }
+
   return (
     <div className="flex items-center gap-3">
       {failed > 0 && <span className="text-red-600">{failed} failed</span>}
-      <Button size="sm" disabled={!!progress} onClick={() => input.current?.click()}>
+      <Button
+        size="sm"
+        className="text-[13px] font-normal"
+        disabled={!!progress}
+        onClick={() => input.current?.click()}
+      >
         {progress ? `${progress.done} / ${progress.total}` : "Upload"}
       </Button>
       <input
@@ -66,10 +81,52 @@ export function UploadButton() {
         multiple
         hidden
         onChange={(e) => {
-          handle(e.target.files);
+          if (e.target.files?.length) {
+            setPending(Array.from(e.target.files));
+            setName("");
+          }
           e.target.value = "";
         }}
       />
+
+      {pending && (
+        <div
+          className="fixed inset-0 z-50 flex items-start justify-center bg-foreground/20 p-3 pt-[20vh]"
+          onClick={() => setPending(null)}
+        >
+          <form
+            onSubmit={submit}
+            onClick={(e) => e.stopPropagation()}
+            className="flex w-full max-w-sm flex-col gap-3 rounded-md bg-background p-4 shadow-lg"
+          >
+            <label className="flex flex-col gap-1.5">
+              <span className="type-title">
+                Name {pending.length > 1 ? `${pending.length} photos` : "photo"}
+              </span>
+              <input
+                autoFocus
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Optional, uses the date if empty"
+                className="h-9 rounded-md border border-border bg-background px-3 text-[16px] outline-none focus-visible:ring-[3px] focus-visible:ring-ring/30 sm:text-[13px]"
+              />
+              {pending.length > 1 && name.trim() && (
+                <span className="type-small text-muted-foreground">
+                  Saved as “{name.trim()} 1”, “{name.trim()} 2”, …
+                </span>
+              )}
+            </label>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="ghost" size="sm" onClick={() => setPending(null)}>
+                Cancel
+              </Button>
+              <Button type="submit" size="sm">
+                Upload
+              </Button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
