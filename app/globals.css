@@ -20,6 +20,10 @@
   --color-border: #d6d5cf;
   --color-ring: #111111;
   --color-muted-foreground: #8a8984;
+
+  /* Softer than Tailwind's smallest blur (blur-xs = 4px) → blur-2xs, blur-3xs */
+  --blur-2xs: 2px;
+  --blur-3xs: 1px;
 }
 
 .dark {

@@ -149,7 +149,7 @@ export function HeaderControls({ sort }: { sort: Sort }) {
         className="dark fixed inset-0 z-40 flex h-dvh w-full flex-col overflow-y-auto bg-black font-mono font-medium text-white md:hidden"
       >
         {/* Wordmark across the full width (~18vw fits "accidents" edge to edge). */}
-        <p className="shrink-0 px-3 pt-2 font-sans text-[18vw] font-normal leading-[0.9] tracking-tight">
+        <p className="shrink-0 px-3 pt-2 font-sans text-7xl font-medium leading-[0.9] tracking-normal text-yellow-300 blur-[3px]">
           accidents
         </p>
         {/* mt-auto pushes this row and everything after it to the bottom of the screen. */}
