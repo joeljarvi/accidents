@@ -21,7 +21,7 @@ export type Aspect = keyof typeof ASPECTS;
 const DEFAULT_ASPECT: Aspect = "portrait";
 
 const ZoomContext = createContext<{
-  /** null = responsive default (4 on mobile, 24 from md up). */
+  /** null = responsive default (12 on mobile, 24 from md up). */
   cols: number | null;
   setCols: (n: number | null) => void;
   /** Index into GAPS. */
@@ -90,7 +90,7 @@ export function useZoom() {
 /** Current column count, resolving the responsive default from the screen width. */
 function effectiveCols(cols: number | null) {
   if (cols) return cols;
-  return window.matchMedia("(min-width: 768px)").matches ? 24 : 4;
+  return window.matchMedia("(min-width: 768px)").matches ? 24 : 12;
 }
 
 /** "label: − +" control. */
@@ -215,7 +215,7 @@ export function ZoomGrid({
     <div
       className={cn(
         "grid",
-        !cols && "grid-cols-4 md:grid-cols-24",
+        !cols && "grid-cols-12 md:grid-cols-24",
         aspect === "auto" && "items-start",
         className,
       )}

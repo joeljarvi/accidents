@@ -22,7 +22,7 @@ export function PhotoTile({ id, href, src, srcSet, color, w, h }: TileData) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
 
   // Tell the browser how wide the tile is so it picks a sharp enough file.
-  const sizes = cols ? `${Math.ceil(100 / cols)}vw` : "(min-width: 768px) 5vw, 25vw";
+  const sizes = cols ? `${Math.ceil(100 / cols)}vw` : "(min-width: 768px) 5vw, 9vw";
 
   return (
     <div

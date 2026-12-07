@@ -15,8 +15,7 @@ import { DEFAULT_SORT, type Sort } from "@/lib/sort";
 import { cn } from "@/lib/utils";
 
 /** One row of the mobile menu: a 6-column grid, used in 2-column blocks (1–2, 3–4, 5–6). */
-const row =
-  "grid min-h-0 grid-cols-6 content-start items-start gap-x-2 overflow-y-auto px-3 py-3";
+const row = "grid shrink-0 grid-cols-6 items-start gap-x-2 gap-y-1.5 px-3 py-3";
 
 function Settings({ className }: { className?: string }) {
   return (
@@ -144,12 +143,17 @@ export function HeaderControls({ sort }: { sort: Sort }) {
         aria-modal="true"
         aria-label="Menu"
         hidden={!mobileOpen}
-        // 5 equal rows: upload + close, settings, sort, theme, wordmark. Rows 1–4 are 6-column grids.
+        // A plain column: the big wordmark at the top; upload + close, settings, sort and theme at the bottom. Rows are 6-column grids.
         // Always black/white: the dark theme is applied to this subtree, with grey text turned white too.
         style={{ "--color-muted-foreground": "#ffffff" } as React.CSSProperties}
-        className="dark fixed inset-0 z-40 grid h-dvh w-full grid-rows-5 overflow-y-auto bg-black font-mono font-medium text-white md:hidden"
+        className="dark fixed inset-0 z-40 flex h-dvh w-full flex-col overflow-y-auto bg-black font-mono font-medium text-white md:hidden"
       >
-        <div className={row}>
+        {/* Wordmark across the full width (~18vw fits "accidents" edge to edge). */}
+        <p className="shrink-0 px-3 pt-2 font-sans text-[18vw] font-normal leading-[0.9] tracking-tight">
+          accidents
+        </p>
+        {/* mt-auto pushes this row and everything after it to the bottom of the screen. */}
+        <div className={cn(row, "mt-auto")}>
           <UploadButton />
           <button
             type="button"
@@ -159,8 +163,8 @@ export function HeaderControls({ sort }: { sort: Sort }) {
             close
           </button>
         </div>
-        {/* Fill the row's height: label and reset at the top, options along the bottom. */}
-        <section className={cn(row, "grid-rows-[auto_1fr] content-stretch")}>
+        {/* Label and reset on the first line, options below. */}
+        <section className={row}>
           <h2 className="self-start font-bold italic text-muted-foreground">
             settings
           </h2>
@@ -169,8 +173,8 @@ export function HeaderControls({ sort }: { sort: Sort }) {
           <GapButtons className="col-span-2 self-end" />
           <AspectButtons className="col-span-2 self-end" />
         </section>
-        {/* Like settings: label at the top, options along the bottom, each option 2 columns wide. */}
-        <section className={cn(row, "grid-rows-[auto_1fr] content-stretch")}>
+        {/* Like settings: label and reset, then the options, each 2 columns wide. */}
+        <section className={row}>
           <h2 className="self-start font-bold italic text-muted-foreground">
             sort
           </h2>
@@ -202,11 +206,6 @@ export function HeaderControls({ sort }: { sort: Sort }) {
         </section>
         <div className={row}>
           <ThemeToggle className="col-start-1 justify-self-start font-medium" />
-        </div>
-        <div className="flex min-h-0 items-end px-3 py-3">
-          <p className="font-sans text-6xl leading-none tracking-tight">
-            accidents
-          </p>
         </div>
       </div>
     </>
